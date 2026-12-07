@@ -4,7 +4,8 @@ Proyecto final del tercer parcial de la asignatura **Mecánica y Electromagnetis
 
 ## Integrantes
 * **Nombre:** Brayan Guadalupe Rosales Delgado (Boleta: 2023031253)
-* **Grupo:** [Tu grupo]
+* **Nombre:** Antonio Rodríguez Rojo  (Boleta: ----------)
+* **Grupo:** [2CM3]
 
 ## Descripción breve
 Aplicación web interactiva que simula sistemas de cargas eléctricas puntuales en **1D y 2D**. Permite calcular las fuerzas electrostáticas individuales y la fuerza neta sobre una carga seleccionada mediante la Ley de Coulomb y el principio de superposición, así como evaluar el vector de campo eléctrico resultante en puntos arbitrarios definidos por el usuario.
