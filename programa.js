@@ -1,281 +1,169 @@
-
 // Constante de Coulomb
 const K = 8.99e9;
 
-// Arreglo para guardar las cargas
+// Arreglos de datos
 let cargas = [];
-
-// Arreglo para guardar los puntos
 let puntos = [];
-
-// Variable para guardar la grafica
 let miGrafica = null;
 
-
-// Funcion para agregar una carga
-
-function agregarCarga() {
-
-    let dimension = document.getElementById("dimension").value;
-
-    let contenedor = document.getElementById("contenedorCargas");
-
-    let nuevo = document.createElement("div");
-
-    // Campo de carga
-    let carga = document.createElement("input");
-
-    carga.type = "number";
-    carga.step = "any";
-    carga.placeholder = "Carga (C)";
-
-    // Campo X
-    let x = document.createElement("input");
-
-    x.type = "number";
-    x.step = "any";
-    x.placeholder = "Posicion X (m)";
-
-    nuevo.appendChild(carga);
-    nuevo.appendChild(x);
-
-    // Campo Y si es 2D
-    if (dimension == 2) {
-
-        let y = document.createElement("input");
-
-        y.type = "number";
-        y.step = "any";
-        y.placeholder = "Posicion Y (m)";
-
-        nuevo.appendChild(y);
-    }
-
-    // Boton para guardar
-    let boton = document.createElement("button");
-
-    boton.textContent = "Guardar carga";
-
-    boton.onclick = function() {
-
-        // Comprobar que los campos tengan datos
-        if (carga.value === "" || x.value === "" ||
-            (dimension == 2 && nuevo.children[2].value === "")) {
-
-            alert("Completa todos los campos.");
-            return;
-        }
-
-        let q = Number(carga.value);
-        let posX = Number(x.value);
-
-        // Comprobar que sean numeros validos
-        if (!Number.isFinite(q) || !Number.isFinite(posX)) {
-
-            alert("Ingresa valores numericos validos.");
-            return;
-        }
-
-        let posicion;
-
-        if (dimension == 1) {
-
-            posicion = [posX];
-
-        } else {
-
-            let posY = Number(nuevo.children[2].value);
-
-            if (!Number.isFinite(posY)) {
-
-                alert("Ingresa una posicion Y valida.");
-                return;
-            }
-
-            posicion = [posX, posY];
-        }
-
-        // Revisar posiciones repetidas
-        for (let i = 0; i < cargas.length; i++) {
-
-            if (JSON.stringify(posicion) ===
-                JSON.stringify(cargas[i].posicion)) {
-
-                alert("Ya existe una carga en esa posicion.");
-                return;
-            }
-        }
-
-        // Guardar carga
-        cargas.push({
-            q: q,
-            posicion: posicion
-        });
-
-        // Actualizar selector
-        actualizarSelectorCargas();
-
-        alert("Carga guardada correctamente.");
-
-        console.log(cargas);
-
-        boton.disabled = true;
-    };
-
-    nuevo.appendChild(boton);
-
-    contenedor.appendChild(nuevo);
+// Función auxiliar para leer correctamente la dimensión (1 o 2)
+function obtenerDimension() {
+    const seleccionado = document.querySelector('input[name="espacios"]:checked');
+    return seleccionado ? Number(seleccionado.value) : 1;
 }
 
+// Detectar cambio entre 1D y 2D para habilitar/deshabilitar los campos Y y reiniciar datos
+document.querySelectorAll('input[name="espacios"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+        const es2D = obtenerDimension() === 2;
 
-// Funcion para actualizar el selector de cargas
+        const cargaY = document.getElementById("inputCargaY");
+        const puntoY = document.getElementById("inputPuntoY");
 
+        cargaY.disabled = !es2D;
+        puntoY.disabled = !es2D;
+
+        if (!es2D) {
+            cargaY.value = "";
+            puntoY.value = "";
+        }
+
+        // Reiniciar listas al cambiar de dimensión para evitar inconsistencias
+        cargas = [];
+        puntos = [];
+        document.getElementById("listaCargas").innerHTML = "";
+        document.getElementById("listaPuntos").innerHTML = "";
+        document.getElementById("fuerzaResultados").innerHTML = "";
+        document.getElementById("resultados").innerHTML = "";
+        actualizarSelectorCargas();
+        if (miGrafica != null) {
+            miGrafica.destroy();
+            miGrafica = null;
+        }
+    });
+});
+
+// Función para guardar una carga desde los inputs fijos
+function agregarCarga() {
+    const dimension = obtenerDimension();
+    const inputQ = document.getElementById("inputCargaQ");
+    const inputX = document.getElementById("inputCargaX");
+    const inputY = document.getElementById("inputCargaY");
+
+    if (inputQ.value === "" || inputX.value === "" || (dimension === 2 && inputY.value === "")) {
+        alert("Completa todos los campos de la carga.");
+        return;
+    }
+
+    const q = Number(inputQ.value);
+    const posX = Number(inputX.value);
+    const posY = dimension === 2 ? Number(inputY.value) : 0;
+
+    if (!Number.isFinite(q) || !Number.isFinite(posX) || (dimension === 2 && !Number.isFinite(posY))) {
+        alert("Ingresa valores numéricos válidos.");
+        return;
+    }
+
+    const posicion = dimension === 1 ? [posX] : [posX, posY];
+
+    // Revisar posiciones repetidas
+    for (let i = 0; i < cargas.length; i++) {
+        if (JSON.stringify(posicion) === JSON.stringify(cargas[i].posicion)) {
+            alert("Ya existe una carga en esa posición.");
+            return;
+        }
+    }
+
+    cargas.push({ q: q, posicion: posicion });
+
+    // Mostrar en la lista visual
+    const li = document.createElement("li");
+    li.textContent = dimension === 1
+        ? `Carga ${cargas.length}: q = ${q} C, X = ${posX} m`
+        : `Carga ${cargas.length}: q = ${q} C, (${posX} m, ${posY} m)`;
+    document.getElementById("listaCargas").appendChild(li);
+
+    // Limpiar campos para la siguiente carga
+    inputQ.value = "";
+    inputX.value = "";
+    inputY.value = "";
+
+    actualizarSelectorCargas();
+}
+
+// Función para actualizar el selector de cargas
 function actualizarSelectorCargas() {
-
-    let selector = document.getElementById("cargaElegida");
-
+    const selector = document.getElementById("cargaElegida");
     selector.innerHTML = '<option value="">Selecciona una carga</option>';
 
     for (let i = 0; i < cargas.length; i++) {
-
-        let opcion = document.createElement("option");
-
+        const opcion = document.createElement("option");
         opcion.value = i;
-
-        opcion.textContent = "Carga " + (i + 1) +
-            " (" + cargas[i].q + " C)";
-
+        opcion.textContent = `Carga ${i + 1} (${cargas[i].q} C)`;
         selector.appendChild(opcion);
     }
 }
 
-
-// Funcion para agregar un punto
-
+// Función para guardar un punto desde los inputs fijos
 function agregarPunto() {
+    const dimension = obtenerDimension();
+    const inputX = document.getElementById("inputPuntoX");
+    const inputY = document.getElementById("inputPuntoY");
 
-    let dimension = document.getElementById("dimension").value;
-
-    let contenedor = document.getElementById("contenedorPuntos");
-
-    let nuevo = document.createElement("div");
-
-    // Campo X
-    let x = document.createElement("input");
-
-    x.type = "number";
-    x.step = "any";
-    x.placeholder = "Posicion X (m)";
-
-    nuevo.appendChild(x);
-
-    // Campo Y si es 2D
-    if (dimension == 2) {
-
-        let y = document.createElement("input");
-
-        y.type = "number";
-        y.step = "any";
-        y.placeholder = "Posicion Y (m)";
-
-        nuevo.appendChild(y);
+    if (inputX.value === "" || (dimension === 2 && inputY.value === "")) {
+        alert("Completa todos los campos del punto.");
+        return;
     }
 
-    // Boton para guardar punto
-    let boton = document.createElement("button");
+    const posX = Number(inputX.value);
+    const posY = dimension === 2 ? Number(inputY.value) : 0;
 
-    boton.textContent = "Guardar punto";
+    if (!Number.isFinite(posX) || (dimension === 2 && !Number.isFinite(posY))) {
+        alert("Ingresa coordenadas numéricas válidas.");
+        return;
+    }
 
-    boton.onclick = function() {
+    const posicion = dimension === 1 ? [posX] : [posX, posY];
+    puntos.push(posicion);
 
-        // Comprobar campos
-        if (x.value === "" ||
-            (dimension == 2 && nuevo.children[1].value === "")) {
+    // Mostrar en la lista visual
+    const li = document.createElement("li");
+    li.textContent = dimension === 1
+        ? `Punto ${puntos.length}: X = ${posX} m`
+        : `Punto ${puntos.length}: (${posX} m, ${posY} m)`;
+    document.getElementById("listaPuntos").appendChild(li);
 
-            alert("Completa todos los campos.");
-            return;
-        }
-
-        let posX = Number(x.value);
-
-        if (!Number.isFinite(posX)) {
-
-            alert("Ingresa una posicion X valida.");
-            return;
-        }
-
-        let posicion;
-
-        if (dimension == 1) {
-
-            posicion = [posX];
-
-        } else {
-
-            let posY = Number(nuevo.children[1].value);
-
-            if (!Number.isFinite(posY)) {
-
-                alert("Ingresa una posicion Y valida.");
-                return;
-            }
-
-            posicion = [posX, posY];
-        }
-
-        // Guardar punto
-        puntos.push(posicion);
-
-        alert("Punto guardado correctamente.");
-
-        console.log(puntos);
-
-        boton.disabled = true;
-    };
-
-    nuevo.appendChild(boton);
-
-    contenedor.appendChild(nuevo);
+    // Limpiar campos
+    inputX.value = "";
+    inputY.value = "";
 }
 
-
-// Funcion para calcular la fuerza electrica
-
+// Función para calcular la fuerza eléctrica
 function calcularFuerza() {
+    const seleccion = document.getElementById("cargaElegida").value;
+    const resultados = document.getElementById("fuerzaResultados");
+    const dimension = obtenerDimension();
 
-    let seleccion = document.getElementById("cargaElegida").value;
-
-    let resultados = document.getElementById("fuerzaResultados");
-
-    let dimension = document.getElementById("dimension").value;
-
-    // Comprobar cantidad de cargas
-    if (dimension == 1 && cargas.length < 2) {
-
+    if (dimension === 1 && cargas.length < 2) {
         alert("Necesitas al menos dos cargas.");
         return;
     }
 
-    if (dimension == 2 && cargas.length < 3) {
-
+    if (dimension === 2 && cargas.length < 3) {
         alert("Necesitas al menos tres cargas.");
         return;
     }
 
-    // Comprobar seleccion
     if (seleccion === "") {
-
         alert("Selecciona una carga.");
         return;
     }
 
-    let indice = Number(seleccion);
-
-    let cargaElegida = cargas[indice];
+    const indice = Number(seleccion);
+    const cargaElegida = cargas[indice];
 
     if (!cargaElegida) {
-
-        alert("Selecciona una carga valida.");
+        alert("Selecciona una carga válida.");
         return;
     }
 
@@ -284,528 +172,269 @@ function calcularFuerza() {
     let FxTotal = 0;
     let FyTotal = 0;
 
-    // Mostrar carga seleccionada
-    let titulo = document.createElement("p");
-
-    titulo.innerHTML =
-        "<strong>Fuerzas sobre la carga " + (indice + 1) +
-        "</strong>";
-
+    const titulo = document.createElement("p");
+    titulo.innerHTML = `<strong>Fuerzas sobre la carga ${indice + 1}</strong>`;
     resultados.appendChild(titulo);
 
-    // Recorrer todas las cargas
     for (let i = 0; i < cargas.length; i++) {
+        if (i === indice) continue;
 
-        // No calcular la fuerza de una carga sobre si misma
-        if (i == indice) {
+        const dx = cargaElegida.posicion[0] - cargas[i].posicion[0];
+        const dy = dimension === 2 ? cargaElegida.posicion[1] - cargas[i].posicion[1] : 0;
+        const r2 = dx * dx + dy * dy;
 
-            continue;
-        }
-
-        let dx = cargaElegida.posicion[0] - cargas[i].posicion[0];
-
-        let dy = 0;
-
-        if (dimension == 2) {
-
-            dy = cargaElegida.posicion[1] - cargas[i].posicion[1];
-        }
-
-        // Distancia al cuadrado
-        let r2 = dx * dx + dy * dy;
-
-        // Evitar division entre cero
-        if (r2 == 0) {
-
-            alert("Dos cargas tienen la misma posicion.");
+        if (r2 === 0) {
+            alert("Dos cargas tienen la misma posición.");
             resultados.innerHTML = "";
             return;
         }
 
-        // Distancia
-        let r = Math.sqrt(r2);
+        const r = Math.sqrt(r2);
+        const Fx = K * cargaElegida.q * cargas[i].q * dx / (r2 * r);
+        const Fy = K * cargaElegida.q * cargas[i].q * dy / (r2 * r);
 
-        // Calcular componentes de la fuerza
-        let Fx = K * cargaElegida.q * cargas[i].q * dx / (r2 * r);
-
-        let Fy = K * cargaElegida.q * cargas[i].q * dy / (r2 * r);
-
-        // Sumar componentes
         FxTotal += Fx;
         FyTotal += Fy;
 
-        // Magnitud de la fuerza individual
-        let magnitud = Math.sqrt(Fx * Fx + Fy * Fy);
+        const magnitud = Math.sqrt(Fx * Fx + Fy * Fy);
+        const texto = document.createElement("p");
 
-        let texto = document.createElement("p");
-
-        // Mostrar resultados individuales
-        if (dimension == 1) {
-
+        if (dimension === 1) {
             let sentido = "Cero";
-
-            if (Fx > 0) {
-                sentido = "Derecha (+X)";
-            }
-
-            if (Fx < 0) {
-                sentido = "Izquierda (-X)";
-            }
+            if (Fx > 0) sentido = "Derecha (+X)";
+            if (Fx < 0) sentido = "Izquierda (-X)";
 
             texto.innerHTML =
-                "<strong>Fuerza de la carga " + (i + 1) + "</strong>" +
-                "<br>Distancia = " + r.toExponential(4) + " m" +
-                "<br>Fuerza = " + Fx.toExponential(4) + " N" +
-                "<br>Sentido = " + sentido;
-
+                `<strong>Fuerza de la carga ${i + 1}</strong>` +
+                `<br>Distancia = ${r.toExponential(4)} m` +
+                `<br>Fuerza = ${Fx.toExponential(4)} N` +
+                `<br>Sentido = ${sentido}`;
         } else {
-
             texto.innerHTML =
-                "<strong>Fuerza de la carga " + (i + 1) + "</strong>" +
-                "<br>Distancia = " + r.toExponential(4) + " m" +
-                "<br>Fx = " + Fx.toExponential(4) + " N" +
-                "<br>Fy = " + Fy.toExponential(4) + " N" +
-                "<br>Magnitud = " + magnitud.toExponential(4) + " N";
+                `<strong>Fuerza de la carga ${i + 1}</strong>` +
+                `<br>Distancia = ${r.toExponential(4)} m` +
+                `<br>Fx = ${Fx.toExponential(4)} N` +
+                `<br>Fy = ${Fy.toExponential(4)} N` +
+                `<br>Magnitud = ${magnitud.toExponential(4)} N`;
         }
 
         resultados.appendChild(texto);
     }
 
-    // Calcular magnitud de la fuerza neta
-    let fuerzaNeta = Math.sqrt(FxTotal * FxTotal + FyTotal * FyTotal);
+    const fuerzaNeta = Math.sqrt(FxTotal * FxTotal + FyTotal * FyTotal);
+    const textoFinal = document.createElement("p");
 
-    let textoFinal = document.createElement("p");
-
-    // Mostrar fuerza neta en 1D
-    if (dimension == 1) {
-
+    if (dimension === 1) {
         let sentido = "Fuerza neta igual a cero";
-
-        if (FxTotal > 0) {
-
-            sentido = "Hacia la derecha (+X)";
-
-        } else if (FxTotal < 0) {
-
-            sentido = "Hacia la izquierda (-X)";
-        }
+        if (FxTotal > 0) sentido = "Hacia la derecha (+X)";
+        else if (FxTotal < 0) sentido = "Hacia la izquierda (-X)";
 
         textoFinal.innerHTML =
-            "<strong>FUERZA NETA</strong>" +
-            "<br>F = " + FxTotal.toExponential(4) + " N" +
-            "<br>Sentido: " + sentido;
-
+            `<strong>FUERZA NETA</strong>` +
+            `<br>F = ${FxTotal.toExponential(4)} N` +
+            `<br>Sentido: ${sentido}`;
     } else {
-
-        // Direccion de la fuerza neta
-        let direccion = Math.atan2(FyTotal, FxTotal) * 180 / Math.PI;
-
+        const direccion = Math.atan2(FyTotal, FxTotal) * 180 / Math.PI;
         textoFinal.innerHTML =
-            "<strong>FUERZA NETA</strong>" +
-            "<br>Fx = " + FxTotal.toExponential(4) + " N" +
-            "<br>Fy = " + FyTotal.toExponential(4) + " N" +
-            "<br>Magnitud = " + fuerzaNeta.toExponential(4) + " N" +
-            "<br>Direccion = " + direccion.toFixed(2) + " grados";
+            `<strong>FUERZA NETA</strong>` +
+            `<br>Fx = ${FxTotal.toExponential(4)} N` +
+            `<br>Fy = ${FyTotal.toExponential(4)} N` +
+            `<br>Magnitud = ${fuerzaNeta.toExponential(4)} N` +
+            `<br>Dirección = ${direccion.toFixed(2)} grados`;
     }
 
     resultados.appendChild(textoFinal);
 }
 
-
-// Funcion para calcular el campo electrico
-
+// Función para calcular el campo eléctrico
 function calcular() {
+    const dimension = obtenerDimension();
+    const resultados = document.getElementById("resultados");
 
-    let dimension = document.getElementById("dimension").value;
-
-    let resultados = document.getElementById("resultados");
-
-    // Comprobar que existan cargas y al menos tres puntos
-    if (cargas.length == 0 || puntos.length < 3) {
-
+    if (cargas.length === 0 || puntos.length < 3) {
         alert("Debes ingresar al menos una carga y tres puntos.");
         return;
     }
 
-    // Limpiar resultados anteriores
     resultados.innerHTML = "";
 
-    // Recorrer los puntos
     for (let i = 0; i < puntos.length; i++) {
-
         let Ex = 0;
         let Ey = 0;
 
-        // Recorrer las cargas
         for (let j = 0; j < cargas.length; j++) {
+            const dx = puntos[i][0] - cargas[j].posicion[0];
+            const dy = dimension === 2 ? puntos[i][1] - cargas[j].posicion[1] : 0;
+            const r2 = dx * dx + dy * dy;
 
-            let dx = puntos[i][0] - cargas[j].posicion[0];
-
-            let dy = 0;
-
-            if (dimension == 2) {
-
-                dy = puntos[i][1] - cargas[j].posicion[1];
-            }
-
-            // Distancia al cuadrado
-            let r2 = dx * dx + dy * dy;
-
-            // Evitar division entre cero
-            if (r2 == 0) {
-
-                alert("Un punto coincide con la posicion de una carga.");
-
+            if (r2 === 0) {
+                alert("Un punto coincide con la posición de una carga.");
                 resultados.innerHTML = "";
-
                 return;
             }
 
-            // Distancia
-            let r = Math.sqrt(r2);
+            const r = Math.sqrt(r2);
+            const E = K * cargas[j].q / r2;
 
-            // Campo electrico
-            let E = K * cargas[j].q / r2;
-
-            // Componentes del campo
             Ex += E * dx / r;
-
-            if (dimension == 2) {
-
+            if (dimension === 2) {
                 Ey += E * dy / r;
             }
         }
 
-        // Magnitud del campo
-        let magnitud = Math.sqrt(Ex * Ex + Ey * Ey);
+        const magnitud = Math.sqrt(Ex * Ex + Ey * Ey);
+        const texto = document.createElement("p");
 
-        // Mostrar resultados
-        let texto = document.createElement("p");
-
-        if (dimension == 1) {
-
+        if (dimension === 1) {
             let sentido = "Campo igual a cero";
-
-            if (Ex > 0) {
-                sentido = "Hacia la derecha (+X)";
-            }
-
-            if (Ex < 0) {
-                sentido = "Hacia la izquierda (-X)";
-            }
+            if (Ex > 0) sentido = "Hacia la derecha (+X)";
+            if (Ex < 0) sentido = "Hacia la izquierda (-X)";
 
             texto.innerHTML =
-                "<strong>Punto " + (i + 1) + "</strong>" +
-                "<br>Campo electrico = " + Ex.toExponential(4) + " N/C" +
-                "<br>Sentido = " + sentido;
-
+                `<strong>Punto ${i + 1}</strong>` +
+                `<br>Campo eléctrico = ${Ex.toExponential(4)} N/C` +
+                `<br>Sentido = ${sentido}`;
         } else {
-
             texto.innerHTML =
-                "<strong>Punto " + (i + 1) + "</strong>" +
-                "<br>Ex = " + Ex.toExponential(4) + " N/C" +
-                "<br>Ey = " + Ey.toExponential(4) + " N/C" +
-                "<br>Magnitud = " + magnitud.toExponential(4) + " N/C";
+                `<strong>Punto ${i + 1}</strong>` +
+                `<br>Ex = ${Ex.toExponential(4)} N/C` +
+                `<br>Ey = ${Ey.toExponential(4)} N/C` +
+                `<br>Magnitud = ${magnitud.toExponential(4)} N/C`;
         }
 
         resultados.appendChild(texto);
     }
 
-    // Actualizar grafica
     graficar();
 }
 
-
-// Funcion para generar la grafica
-
+// Función para generar la gráfica
 function graficar() {
+    const dimension = obtenerDimension();
 
-    let dimension = document.getElementById("dimension").value;
-
-    // Comprobar que Chart.js este conectado
     if (typeof Chart === "undefined") {
-
-        alert("No se pudo cargar Chart.js. Revisa tu conexion a Internet.");
+        alert("No se pudo cargar Chart.js. Revisa tu conexión a Internet.");
         return;
     }
 
-    // Eliminar grafica anterior
     if (miGrafica != null) {
-
         miGrafica.destroy();
     }
 
-    let ctx = document.getElementById("miGrafica");
+    const ctx = document.getElementById("miGrafica");
 
-    // Grafica 1D
-    if (dimension == 1) {
+    if (dimension === 1) {
+        const datos = [];
 
-        let datos = [];
-
-        // Calcular campo desde -10 hasta 10 metros
         for (let x = -10; x <= 10; x += 0.5) {
-
             let E = 0;
             let coincide = false;
 
             for (let i = 0; i < cargas.length; i++) {
-
-                let distancia = x - cargas[i].posicion[0];
-
-                if (distancia == 0) {
-
+                const distancia = x - cargas[i].posicion[0];
+                if (distancia === 0) {
                     coincide = true;
                     break;
                 }
-
-                E += K * cargas[i].q *
-                    distancia / Math.pow(Math.abs(distancia), 3);
+                E += K * cargas[i].q * distancia / Math.pow(Math.abs(distancia), 3);
             }
 
-            if (coincide) {
-
-                datos.push({x: x, y: null});
-
-            } else {
-
-                datos.push({x: x, y: E});
-            }
+            datos.push(coincide ? { x: x, y: null } : { x: x, y: E });
         }
 
         miGrafica = new Chart(ctx, {
-
             type: "scatter",
-
             data: {
-
                 datasets: [{
-
-                    label: "Campo electrico (N/C)",
-
+                    label: "Campo eléctrico (N/C)",
                     data: datos,
-
                     showLine: true,
-
                     borderWidth: 2,
-
                     pointRadius: 0
                 }]
             },
-
             options: {
-
                 responsive: true,
-
                 maintainAspectRatio: false,
-
                 scales: {
-
-                    x: {
-
-                        type: "linear",
-
-                        title: {
-
-                            display: true,
-
-                            text: "Posicion X (m)"
-                        }
-                    },
-
-                    y: {
-
-                        title: {
-
-                            display: true,
-
-                            text: "Campo electrico (N/C)"
-                        }
-                    }
+                    x: { type: "linear", title: { display: true, text: "Posición X (m)" } },
+                    y: { title: { display: true, text: "Campo eléctrico (N/C)" } }
                 }
             }
         });
-
     } else {
+        const datosPositivas = [];
+        const datosNegativas = [];
+        const datosPuntos = [];
+        const vectores = [];
 
-        // Grafica 2D
-
-        let datosPositivas = [];
-        let datosNegativas = [];
-        let datosPuntos = [];
-        let vectores = [];
-
-        // Separar cargas positivas y negativas
         for (let i = 0; i < cargas.length; i++) {
-
-            let dato = {
-
-                x: cargas[i].posicion[0],
-
-                y: cargas[i].posicion[1]
-            };
-
-            if (cargas[i].q >= 0) {
-
-                datosPositivas.push(dato);
-
-            } else {
-
-                datosNegativas.push(dato);
-            }
+            const dato = { x: cargas[i].posicion[0], y: cargas[i].posicion[1] };
+            if (cargas[i].q >= 0) datosPositivas.push(dato);
+            else datosNegativas.push(dato);
         }
 
-        // Guardar posiciones de los puntos
         for (let i = 0; i < puntos.length; i++) {
-
-            datosPuntos.push({
-
-                x: puntos[i][0],
-
-                y: puntos[i][1]
-            });
+            datosPuntos.push({ x: puntos[i][0], y: puntos[i][1] });
         }
 
-        // Calcular campos en los puntos para representar vectores
-        let campos = [];
+        const campos = [];
         let campoMaximo = 0;
 
         for (let i = 0; i < puntos.length; i++) {
-
             let Ex = 0;
             let Ey = 0;
 
             for (let j = 0; j < cargas.length; j++) {
-
-                let dx = puntos[i][0] - cargas[j].posicion[0];
-                let dy = puntos[i][1] - cargas[j].posicion[1];
-
-                let r2 = dx * dx + dy * dy;
-                let r = Math.sqrt(r2);
-
-                let E = K * cargas[j].q / r2;
+                const dx = puntos[i][0] - cargas[j].posicion[0];
+                const dy = puntos[i][1] - cargas[j].posicion[1];
+                const r2 = dx * dx + dy * dy;
+                const r = Math.sqrt(r2);
+                const E = K * cargas[j].q / r2;
 
                 Ex += E * dx / r;
                 Ey += E * dy / r;
             }
 
-            let magnitud = Math.sqrt(Ex * Ex + Ey * Ey);
+            const magnitud = Math.sqrt(Ex * Ex + Ey * Ey);
+            campos.push({ Ex: Ex, Ey: Ey, magnitud: magnitud });
 
-            campos.push({
-
-                Ex: Ex,
-                Ey: Ey,
-                magnitud: magnitud
-            });
-
-            if (magnitud > campoMaximo) {
-
-                campoMaximo = magnitud;
-            }
+            if (magnitud > campoMaximo) campoMaximo = magnitud;
         }
 
-        // Escala para mostrar los vectores
-        let escala = campoMaximo > 0 ? 0.5 / campoMaximo : 0;
+        const escala = campoMaximo > 0 ? 0.5 / campoMaximo : 0;
 
-        // Crear lineas que representan los vectores del campo
         for (let i = 0; i < puntos.length; i++) {
-
-            let inicioX = puntos[i][0];
-            let inicioY = puntos[i][1];
-
-            let finalX = inicioX + campos[i].Ex * escala;
-            let finalY = inicioY + campos[i].Ey * escala;
+            const inicioX = puntos[i][0];
+            const inicioY = puntos[i][1];
+            const finalX = inicioX + campos[i].Ex * escala;
+            const finalY = inicioY + campos[i].Ey * escala;
 
             vectores.push({
-
-                label: "Vector de campo " + (i + 1),
-
-                data: [
-                    {x: inicioX, y: inicioY},
-                    {x: finalX, y: finalY}
-                ],
-
+                label: `Vector de campo ${i + 1}`,
+                data: [{ x: inicioX, y: inicioY }, { x: finalX, y: finalY }],
                 showLine: true,
-
                 pointRadius: 0,
-
                 borderWidth: 2
             });
         }
 
         miGrafica = new Chart(ctx, {
-
             type: "scatter",
-
             data: {
-
                 datasets: [
-
-                    {
-
-                        label: "Cargas positivas (+)",
-
-                        data: datosPositivas,
-
-                        pointRadius: 8,
-
-                        pointStyle: "circle"
-                    },
-
-                    {
-
-                        label: "Cargas negativas (-)",
-
-                        data: datosNegativas,
-
-                        pointRadius: 8,
-
-                        pointStyle: "triangle"
-                    },
-
-                    {
-
-                        label: "Puntos de calculo",
-
-                        data: datosPuntos,
-
-                        pointRadius: 5
-                    },
-
+                    { label: "Cargas positivas (+)", data: datosPositivas, pointRadius: 8, pointStyle: "circle" },
+                    { label: "Cargas negativas (-)", data: datosNegativas, pointRadius: 8, pointStyle: "triangle" },
+                    { label: "Puntos de cálculo", data: datosPuntos, pointRadius: 5 },
                     ...vectores
                 ]
             },
-
             options: {
-
                 responsive: true,
-
                 maintainAspectRatio: false,
-
                 scales: {
-
-                    x: {
-
-                        type: "linear",
-
-                        title: {
-
-                            display: true,
-
-                            text: "Posicion X (m)"
-                        }
-                    },
-
-                    y: {
-
-                        type: "linear",
-
-                        title: {
-
-                            display: true,
-
-                            text: "Posicion Y (m)"
-                        }
-                    }
+                    x: { type: "linear", title: { display: true, text: "Posición X (m)" } },
+                    y: { type: "linear", title: { display: true, text: "Posición Y (m)" } }
                 }
             }
         });

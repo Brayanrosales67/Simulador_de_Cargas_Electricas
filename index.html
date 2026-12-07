@@ -1,97 +1,81 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Calculadora Electrica</title>
-
-    <!-- Conectar CSS -->
+    <title>Calculadora Eléctrica</title>
     <link rel="stylesheet" href="estilos.css">
 </head>
 
 <body>
 
-    <h1>Calculadora Electrica</h1>
-
-    <p>Calculadora de fuerzas y campos electricos</p>
+    <h1>Calculadora Eléctrica</h1>
+    <p>Calculadora de fuerzas y campos eléctricos</p>
 
     <!-- Seleccionar dimension -->
-    <h2>Seleccionar dimension</h2>
+    <h2>Seleccionar dimensión</h2>
+    <form id="dimension">
+        <input type="radio" id="dim1" name="espacios" value="1" checked>
+        <label for="dim1">1 dimensión</label>
+        <input type="radio" id="dim2" name="espacios" value="2">
+        <label for="dim2">2 dimensiones</label>
+    </form>
 
-    <select id="dimension">
-        <option value="1">1D</option>
-        <option value="2">2D</option>
-    </select>
-
-    <!-- Ingresar cargas -->
-    <h2>Ingresar cargas electricas</h2>
-
-    <div id="contenedorCargas"></div>
-
-    <button onclick="agregarCarga()">
-        Agregar carga
-    </button>
+    <!-- Ingresar cargas (Siempre visible) -->
+    <h2>Ingresar cargas eléctricas</h2>
+    <div id="contenedorCargas">
+        <input type="number" id="inputCargaQ" step="any" placeholder="Carga (C)">
+        <select id="unidadCarga">
+            <option value="1">C (Coulombs)</option>
+            <option value="1e-3">mC (mili, 10⁻³)</option>
+            <option value="1e-6" selected>µC (micro, 10⁻⁶)</option>
+            <option value="1e-9">nC (nano, 10⁻⁹)</option>
+            <option value="1e-12">pC (pico, 10⁻¹²)</option>
+            <option value="1e-15">fC (femto, 10⁻¹⁵)</option>
+        </select>   
+        <input type="number" id="inputCargaX" step="any" placeholder="Posición X (m)">
+        <input type="number" id="inputCargaY" step="any" placeholder="Posición Y (m)" disabled>
+        <button type="button" onclick="agregarCarga()">Guardar carga</button>
+        
+        <!-- Lista visual de cargas guardadas -->
+        <ul id="listaCargas"></ul>
+    </div>
 
     <!-- Seleccionar carga para calcular la fuerza -->
-    <h2>Fuerza electrica</h2>
-
+    <h2>Fuerza eléctrica</h2>
     <select id="cargaElegida">
         <option value="">Selecciona una carga</option>
     </select>
-
-    <button onclick="calcularFuerza()">
-        CALCULAR FUERZA
-    </button>
-
+    <button type="button" onclick="calcularFuerza()">CALCULAR FUERZA</button>
     <div id="fuerzaResultados"></div>
 
-    <!-- Ingresar puntos para calcular el campo -->
+    <!-- Ingresar puntos para calcular el campo (Siempre visible) -->
     <h2>Puntos para calcular el campo</h2>
+    <div id="contenedorPuntos">
+        <input type="number" id="inputPuntoX" step="any" placeholder="Posición X (m)">
+        <input type="number" id="inputPuntoY" step="any" placeholder="Posición Y (m)" disabled>
+        <button type="button" onclick="agregarPunto()">Guardar punto</button>
 
-    <div id="contenedorPuntos"></div>
+        <!-- Lista visual de puntos guardados -->
+        <ul id="listaPuntos"></ul>
+    </div>
 
-    <button onclick="agregarPunto()">
-        Agregar punto
-    </button>
-
-    <br><br>
-
-    <!-- Calcular campo electrico -->
-    <button onclick="calcular()">
-        CALCULAR CAMPO
-    </button>
+    <br>
+    <button type="button" onclick="calcular()">CALCULAR CAMPO</button>
 
     <!-- Resultados del campo -->
-    <h2>Resultados del campo electrico</h2>
-
+    <h2>Resultados del campo eléctrico</h2>
     <div id="resultados"></div>
 
-    <h2>Fuerza electrica</h2>
-
-    <select id="cargaElegida">
-        <option value="">Selecciona una carga</option>
-    </select>
-
-    <button onclick="calcularFuerza()">CALCULAR FUERZA</button>
-
-    <div id="fuerzaResultados"></div>
-
     <!-- Grafica -->
-    <h2>Grafica</h2>
-
+    <h2>Gráfica</h2>
     <div id="grafica">
         <canvas id="miGrafica"></canvas>
     </div>
 
-    <!-- Conectar biblioteca de graficas -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-
-    <!-- Conectar JavaScript -->
     <script src="programa.js"></script>
 
 </body>
-
 </html>
