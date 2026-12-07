@@ -426,6 +426,18 @@ function calcular() {
         return;
     }
 
+    // Verificar que no haya dos cargas en exactamente la misma posición
+    for (let a = 0; a < cargas.length; a++) {
+        for (let b = a + 1; b < cargas.length; b++) {
+            const dxC = cargas[a].posicion[0] - cargas[b].posicion[0];
+            const dyC = dimension === 2 ? cargas[a].posicion[1] - cargas[b].posicion[1] : 0;
+            if (dxC * dxC + dyC * dyC === 0) {
+                alert("Dos cargas tienen la misma posición. Corrígelas antes de calcular.");
+                return;
+            }
+        }
+    }
+
     resultados.innerHTML = "";
 
     for (let i = 0; i < puntos.length; i++) {
@@ -475,8 +487,13 @@ function calcular() {
         resultados.appendChild(texto);
     }
 
-    ultimosDatosFuerza = null;
-    graficar();
+    // Conservar los vectores de fuerza en la gráfica si ya se habían calculado
+    if (ultimosDatosFuerza && ultimosDatosFuerza.indice < cargas.length) {
+        graficar(ultimosDatosFuerza);
+    } else {
+        ultimosDatosFuerza = null;
+        graficar();
+    }
 }
 
 // ==========================================
@@ -582,19 +599,43 @@ function graficar(datosFuerza = null) {
 
         puntos.forEach(p => datosPuntos.push({ x: p[0], y: 0 }));
 
-        if (datosFuerza && datosFuerza.FxTotal !== 0) {
+        if (datosFuerza) {
             const xOrigen = cargas[datosFuerza.indice].posicion[0];
-            const signo = Math.sign(datosFuerza.FxTotal);
-            const largoFlecha = (maxX - minX) * 0.12;
-            vectores1D.push(
-                ...crearVectorConFlecha(
-                    xOrigen, 0,
-                    xOrigen + signo * largoFlecha, 0,
-                    "#f97316",
-                    `Fuerza Neta (${signo > 0 ? "+X" : "-X"})`,
-                    3
-                )
+            const anchoRango = maxX - minX;
+            const maxF = Math.max(
+                Math.abs(datosFuerza.FxTotal),
+                ...datosFuerza.individuales.map(f => Math.abs(f.Fx))
             );
+            const escala1D = maxF > 0 ? (anchoRango * 0.16) / maxF : 0;
+
+            // Fuerzas individuales en 1D (atracción/repulsión)
+            datosFuerza.individuales.forEach(f => {
+                if (f.Fx !== 0) {
+                    vectores1D.push(
+                        ...crearVectorConFlecha(
+                            xOrigen, 0,
+                            xOrigen + f.Fx * escala1D, 0,
+                            "#a855f7",
+                            `F de q${f.origen + 1} (${f.interaccion})`,
+                            2,
+                            [5, 5]
+                        )
+                    );
+                }
+            });
+
+            // Fuerza neta en 1D
+            if (datosFuerza.FxTotal !== 0) {
+                vectores1D.push(
+                    ...crearVectorConFlecha(
+                        xOrigen, 0,
+                        xOrigen + datosFuerza.FxTotal * escala1D, 0,
+                        "#f97316",
+                        `Fuerza Neta (${datosFuerza.FxTotal > 0 ? "+X" : "-X"})`,
+                        3
+                    )
+                );
+            }
         }
 
         miGrafica = new Chart(ctx, {
