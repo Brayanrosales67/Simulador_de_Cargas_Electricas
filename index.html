@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calculadora Electrica</title>
+
+    <!-- Conectar CSS -->
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+
+    <h1>Calculadora Electrica</h1>
+
+    <p>Calculadora de fuerzas y campos electricos</p>
+
+    <!-- Seleccionar dimension -->
+    <h2>Seleccionar dimension</h2>
+
+    <select id="dimension">
+        <option value="1">1D</option>
+        <option value="2">2D</option>
+    </select>
+
+    <!-- Ingresar cargas -->
+    <h2>Ingresar cargas electricas</h2>
+
+    <div id="contenedorCargas"></div>
+
+    <button onclick="agregarCarga()">
+        Agregar carga
+    </button>
+
+    <!-- Seleccionar carga para calcular la fuerza -->
+    <h2>Fuerza electrica</h2>
+
+    <select id="cargaElegida">
+        <option value="">Selecciona una carga</option>
+    </select>
+
+    <button onclick="calcularFuerza()">
+        CALCULAR FUERZA
+    </button>
+
+    <div id="fuerzaResultados"></div>
+
+    <!-- Ingresar puntos para calcular el campo -->
+    <h2>Puntos para calcular el campo</h2>
+
+    <div id="contenedorPuntos"></div>
+
+    <button onclick="agregarPunto()">
+        Agregar punto
+    </button>
+
+    <br><br>
+
+    <!-- Calcular campo electrico -->
+    <button onclick="calcular()">
+        CALCULAR CAMPO
+    </button>
+
+    <!-- Resultados del campo -->
+    <h2>Resultados del campo electrico</h2>
+
+    <div id="resultados"></div>
+
+    <h2>Fuerza electrica</h2>
+
+    <select id="cargaElegida">
+        <option value="">Selecciona una carga</option>
+    </select>
+
+    <button onclick="calcularFuerza()">CALCULAR FUERZA</button>
+
+    <div id="fuerzaResultados"></div>
+
+    <!-- Grafica -->
+    <h2>Grafica</h2>
+
+    <div id="grafica">
+        <canvas id="miGrafica"></canvas>
+    </div>
+
+    <!-- Conectar biblioteca de graficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Conectar JavaScript -->
+    <script src="programa.js"></script>
+
+</body>
+
+</html>
