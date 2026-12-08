@@ -19,4 +19,7 @@ Aplicación web interactiva que simula sistemas de cargas eléctricas puntuales 
 No requiere instalación de dependencias ni servidor local:
 1. Descarga o clona este repositorio:
    ```bash
-   git clone [https://github.com/tu-usuario/Simulador_de_Cargas_Electricas.git](https://github.com/tu-usuario/Simulador_de_Cargas_Electricas.git)
+   cd "Direccion donde se descargaran, ejemplo desktop"
+   ```
+   ```bash
+   git clone https://github.com/Brayanrosales67/Simulador_de_Cargas_Electricas.git
