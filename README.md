@@ -17,7 +17,8 @@ Aplicación web interactiva que simula sistemas de cargas eléctricas puntuales 
 
 ## Instrucciones de instalación y ejecución
 No requiere instalación de dependencias ni servidor local:
-1. Descarga o clona este repositorio:
+1. Descarga o clona este repositorio
+2. Desde la terminal de git o powershell se ejecutan los siguientes comandos:
    ```bash
    cd "Direccion donde se descargaran, ejemplo desktop"
    ```
