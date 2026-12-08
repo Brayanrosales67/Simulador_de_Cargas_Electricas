@@ -3,8 +3,8 @@
 Proyecto final del tercer parcial de la asignatura **Mecánica y Electromagnetismo** (ESCOM - IPN).
 
 ## Integrantes
-* **Nombre:** Brayan Guadalupe Rosales Delgado (Boleta: 2023031253)
-* **Nombre:** Antonio Rodríguez Rojo  (Boleta: ----------)
+* **Nombre:** Brayan Guadalupe Rosales Delgado 
+* **Nombre:** Antonio Rodríguez Rojo 
 * **Grupo:** [2CM3]
 
 ## Descripción breve
