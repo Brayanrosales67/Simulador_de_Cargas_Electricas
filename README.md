@@ -20,7 +20,7 @@ No requiere instalación de dependencias ni servidor local:
 1. Descarga o clona este repositorio
 2. Desde la terminal de git o powershell se ejecutan los siguientes comandos:
 
-* **NOTA:En caso de copiar y pegar limpiar el formato de marckdown, para evitar problemas al ejecutar el comando**
+* **NOTA:En caso de copiar y pegar, limpiar el formato de markdown, para evitar problemas al ejecutar el comando**
    ```bash
    git clone https://github.com/Brayanrosales67/Simulador_de_Cargas_Electricas.git; cd Simulador_de_Cargas_Electricas; start index.html
    ```
