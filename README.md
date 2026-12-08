@@ -25,5 +25,6 @@ No requiere instalación de dependencias ni servidor local:
    ```bash
    git clone https://github.com/Brayanrosales67/Simulador_de_Cargas_Electricas.git; cd Simulador_de_Cargas_Electricas; start index.html
    ```
-   
+3. O accede a la pagina a través del siguiente link:
+https://brayanrosales67.github.io/Simulador_de_Cargas_Electricas/ 
   
